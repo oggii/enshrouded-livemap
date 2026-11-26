@@ -16,7 +16,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(safetyhook)
 
 add_library(livemap_core STATIC src/scan.cpp src/finds.cpp src/link.cpp src/text.cpp src/bases.cpp src/a2s.cpp src/discovered.cpp src/explored.cpp
-    src/memory.cpp src/names.cpp src/deaths.cpp src/objects.cpp)
+    src/memory.cpp src/names.cpp src/deaths.cpp src/objects.cpp src/dungeon.cpp)
 target_include_directories(livemap_core PUBLIC src)
 
 # The DLL is named iphlpapi.dll because the server loads it in place of the real one.
@@ -68,6 +68,9 @@ add_test(NAME names COMMAND names_test)
 add_executable(deaths_test tests/deaths_test.cpp)
 target_link_libraries(deaths_test PRIVATE livemap_core)
 add_test(NAME deaths COMMAND deaths_test)
+add_executable(dungeon_test tests/dungeon_test.cpp)
+target_link_libraries(dungeon_test PRIVATE livemap_core)
+add_test(NAME dungeon COMMAND dungeon_test)
 add_executable(objects_test tests/objects_test.cpp)
 target_link_libraries(objects_test PRIVATE livemap_core)
 add_test(NAME objects COMMAND objects_test)
