@@ -154,6 +154,10 @@
   .player-icon .arrow i { position: absolute; inset: -2px; transform: rotate(-90deg); background: var(--c);
     -webkit-mask: var(--ui-player) center / contain no-repeat; mask: var(--ui-player) center / contain no-repeat; }
   .player-icon .dot { width: 14px; height: 14px; border: 2px solid #fff6e4; margin: 7px; transform: rotate(45deg); box-shadow: 0 0 6px rgba(0, 0, 0, 0.8); }
+  .player-icon .dun { display: none; position: absolute; left: 1px; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid var(--c); box-sizing: border-box; background: #1b1622; filter: grayscale(0.35) brightness(0.9); }
+  .player-icon.in-dungeon .dun { display: block; }
+  .player-icon.in-dungeon .arrow, .player-icon.in-dungeon .dot { display: none !important; }
   .leaflet-container:not(.leaflet-zoom-anim) .player-icon { transition: transform 0.25s linear; }
   .leaflet-bottom.leaflet-left { margin-bottom: 44px; }
   .leaflet-control-layers { background: var(--panel); color: var(--text); border: 1px solid var(--gold-dim) !important; border-radius: 0;
@@ -298,7 +302,8 @@
   function playerIcon(color) {
     return L.divIcon({ className: "player-icon", iconSize: [28, 28], iconAnchor: [14, 14],
       html: '<div class="halo" style="--c:' + color + '"></div><div class="arrow" style="display:none"><i style="--c:' + color + '"></i></div>'
-        + '<div class="dot" style="background:' + color + '"></div>' });
+        + '<div class="dot" style="background:' + color + '"></div>'
+        + '<img class="dun" src="icons/dungeon.png' + q + '" alt="" style="--c:' + color + '">' });
   }
 
   // Keeps fetching until it succeeds (every 5 s), so a page opened during a server restart
@@ -2218,7 +2223,8 @@
       const color = playerColor(p.entity);
       const name = p.name || ("Player " + p.entity);
       const w = p.pos ? weatherLabel(state.weather, p.pos) : null;
-      const coords = p.pos ? p.pos[0].toFixed(0) + ", " + p.pos[2].toFixed(0) + (w ? " · " + WEATHER_LABEL[w] : "") : "–";
+      const coords = p.inDungeon ? "in a dungeon"
+        : p.pos ? p.pos[0].toFixed(0) + ", " + p.pos[2].toFixed(0) + (w ? " · " + WEATHER_LABEL[w] : "") : "–";
       let row = playerRows.get(p.entity);
       if (!row) {
         const li = document.createElement("li");
@@ -2240,6 +2246,7 @@
         row.deaths = deathsKey;
       }
       if (!p.pos) continue;
+      const label = p.inDungeon ? name + " · in a dungeon" : name;
       const ll = toLatLng(p.pos);
       row.li.onclick = () => {
         followName = null;
@@ -2252,15 +2259,18 @@
       let m = markers.get(p.entity);
       if (!m) {
         m = L.marker(ll, { icon: playerIcon(color), interactive: false, zIndexOffset: 1000 })
-          .bindTooltip(name, { permanent: true, direction: "top", offset: [0, -14], className: "player-label" })
+          .bindTooltip(label, { permanent: true, direction: "top", offset: [0, -14], className: "player-label" })
           .addTo(map);
+        m._name = label;
         markers.set(p.entity, m);
       } else {
         m.setLatLng(ll);
-        if (m._name !== name) { m.setTooltipContent(name); m._name = name; }
+        if (m._name !== label) { m.setTooltipContent(label); m._name = label; }
       }
       const el = m.getElement();
       if (el) {
+        el.classList.toggle("in-dungeon", !!p.inDungeon);
+        if (p.inDungeon) { m._track = null; continue; }   // no heading while inside; restart tracking outside
         // Heading = the direction the player actually moves over the ground (the server's
         // orientation follows the camera and spins while looking around). Standing still keeps
         // the last heading; before the first movement the orientation is used.
