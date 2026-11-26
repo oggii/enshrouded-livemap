@@ -1,10 +1,10 @@
 # Live Map: Nexus promises of 25.11.2026
 
-**Wo wir stehen:** 1.9.0 mit ExploreMode am 26.11.2026 veröffentlicht (GitHub, Nexus 2740/2741, Check PASS) und auf dem Live-Server (ExploreMode dort aus). Versprechen 2 (Dungeon-Spieler): Spec abgenommen, Plan geschrieben (docs/superpowers/plans/2026-11-26-dungeon-players-plan.md, 5 Aufgaben). Als Nächstes: Umsetzung Aufgaben 1 bis 3.
+**Wo wir stehen:** 1.9.0 mit ExploreMode am 26.11.2026 veröffentlicht (GitHub, Nexus 2740/2741, Check PASS) und auf dem Live-Server (ExploreMode dort aus). Versprechen 2 (Dungeon-Spieler): Spec abgenommen, Aufgaben 1 bis 3 gebaut und geprüft auf Zweig feat/dungeon-players (bis 7fb4800, nicht gepusht). Als Nächstes: Spieltest auf dem Test-Server (Aufgabe 4).
 
 ## Wartet auf dich
 
-- Wie umsetzen: Hilfsagenten oder in dieser Sitzung
+- OK für den Neustart des Test-Servers mit dem Dungeon-Build und Zeit für den Spieltest (Hollow Halls hinein und hinaus)
 
 ## 1. Spoiler-Schalter (ExploreMode=1), Version 1.9.0
 
@@ -26,7 +26,8 @@
 - [x] Spec geschrieben
 - [x] Spec von Oggi abgenommen
 - [x] Umsetzungsplan
-- [ ] Umsetzung und Test
+- [x] Umsetzung: dungeon-Modul, Server, Seite, dungeon_check.mjs
+- [ ] Spieltest auf dem Test-Server
 - [ ] Antwort an Radianshot (Bug 1160538)
 
 ## 3. Kacheln mit Licht von oben links
