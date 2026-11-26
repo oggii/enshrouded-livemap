@@ -1,10 +1,10 @@
 # Live Map: Nexus promises of 25.11.2026
 
-**Wo wir stehen:** 1.9.0 mit ExploreMode am 26.11.2026 veröffentlicht (GitHub, Nexus 2740/2741, Check PASS) und auf dem Live-Server (ExploreMode dort aus). Als Nächstes: Versprechen 2, Spieler in Dungeons am Eingang zeigen.
+**Wo wir stehen:** 1.9.0 mit ExploreMode am 26.11.2026 veröffentlicht (GitHub, Nexus 2740/2741, Check PASS) und auf dem Live-Server (ExploreMode dort aus). Versprechen 2 (Dungeon-Spieler): Spec geschrieben (docs/superpowers/specs/2026-11-26-dungeon-players-design.md), wartet auf Oggis Abnahme.
 
 ## Wartet auf dich
 
-- Nichts offen.
+- Spec Dungeon-Spieler lesen und abnehmen
 
 ## 1. Spoiler-Schalter (ExploreMode=1), Version 1.9.0
 
@@ -22,7 +22,9 @@
 
 ## 2. Spieler in Dungeons am Eingang zeigen
 
-- [ ] Entwurf
+- [x] Entwurf (Weg 1: letzte Position draussen, gespeichert in outside.json)
+- [x] Spec geschrieben
+- [ ] Spec von Oggi abgenommen
 - [ ] Umsetzung und Test
 - [ ] Antwort an Radianshot (Bug 1160538)
 
