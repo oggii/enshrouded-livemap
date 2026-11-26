@@ -8,6 +8,7 @@
 #include "bases.h"
 #include "deaths.h"
 #include "discovered.h"
+#include "dungeon.h"
 #include "explored.h"
 #include "finds.h"
 #include "objects.h"
@@ -35,6 +36,10 @@ void refresh_explored();
 // Explore mode: a second grid, marked within explored::kNearMetres of every position.
 explored::Store& near_store();
 void enable_explore_mode();
+// Each player's last position outside a dungeon interior (players inside one show there);
+// main.cpp calls refresh_outside once a second and saves the store to livemap/outside.json.
+dungeon::Outside& outside_store();
+void refresh_outside();
 
 // The world's Flame level as the server reports it to Steam (-1 = not known yet); main.cpp sets it.
 void set_flame_level(int level);

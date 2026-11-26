@@ -72,6 +72,8 @@ uint64_t g_objects_ms = 0;  // game thread only
 discovered::Store g_discovered;
 explored::Store g_explored;
 explored::Store g_near(explored::kNearMetres);
+dungeon::Outside g_outside;
+std::array<bool, kSlotCount> g_in_dungeon{};   // refresh_outside only: last state, for the log
 std::atomic<bool> g_explore_mode{false};
 bool g_discovered_off = false;  // layout not recognised once: stop looking
 
@@ -616,8 +618,37 @@ void refresh_explored() {
         }
         if (name.empty()) continue;
         const double x = meters(s.x.load(std::memory_order_relaxed)), z = meters(s.z.load(std::memory_order_relaxed));
+        if (dungeon::inside(x, z)) continue;   // interiors lie in the sea of the top-left corner
         g_explored.reveal(name, x, z);
         if (g_explore_mode.load(std::memory_order_relaxed)) g_near.reveal(name, x, z);
+    }
+}
+
+dungeon::Outside& outside_store() { return g_outside; }
+
+void refresh_outside() {
+    const uint64_t now = GetTickCount64();
+    for (int i = 0; i < kSlotCount; ++i) {
+        const Slot& s = g_slots[i];
+        const uint64_t seen = s.seen_ms.load(std::memory_order_relaxed);
+        if (s.entity.load(std::memory_order_relaxed) == 0 || seen == 0 || now - seen > 5000) {
+            g_in_dungeon[i] = false;
+            continue;
+        }
+        std::string name;
+        {
+            std::lock_guard lock(g_names_mutex);
+            name = g_names[i];
+        }
+        if (name.empty()) continue;
+        const double x = meters(s.x.load(std::memory_order_relaxed)), y = meters(s.y.load(std::memory_order_relaxed)),
+                     z = meters(s.z.load(std::memory_order_relaxed));
+        const bool in = dungeon::inside(x, z);
+        if (in != g_in_dungeon[i]) {
+            log("DUNGEON %s %s", name.c_str(), in ? "in" : "out");
+            g_in_dungeon[i] = in;
+        }
+        g_outside.update(name, x, y, z);   // ignores positions inside
     }
 }
 
@@ -834,14 +865,26 @@ std::string snapshot_json() {
             out += first ? "" : ",";
             out += buf;
             append_escaped(out, name);
-            float q[4];
-            uint32_t qbits[4] = {s.qx.load(std::memory_order_relaxed), s.qy.load(std::memory_order_relaxed),
-                                 s.qz.load(std::memory_order_relaxed), s.qw.load(std::memory_order_relaxed)};
-            std::memcpy(q, qbits, sizeof q);
-            std::snprintf(buf, sizeof buf, "\",\"pos\":[%.2f,%.2f,%.2f],\"rot\":[%.4f,%.4f,%.4f,%.4f],\"ageMs\":%llu}",
-                          meters(s.x.load(std::memory_order_relaxed)), meters(s.y.load(std::memory_order_relaxed)),
-                          meters(s.z.load(std::memory_order_relaxed)), q[0], q[1], q[2], q[3],
-                          static_cast<unsigned long long>(now - seen));
+            const double x = meters(s.x.load(std::memory_order_relaxed)), y = meters(s.y.load(std::memory_order_relaxed)),
+                         z = meters(s.z.load(std::memory_order_relaxed));
+            if (dungeon::inside(x, z)) {
+                // In a dungeon interior: show the player where they went in.
+                double ox = 0, oy = 0, oz = 0;
+                if (!name.empty() && g_outside.get(name, ox, oy, oz)) {
+                    std::snprintf(buf, sizeof buf, "\",\"pos\":[%.2f,%.2f,%.2f],\"inDungeon\":true,\"ageMs\":%llu}", ox, oy, oz,
+                                  static_cast<unsigned long long>(now - seen));
+                } else {
+                    std::snprintf(buf, sizeof buf, "\",\"pos\":null,\"inDungeon\":true,\"ageMs\":%llu}",
+                                  static_cast<unsigned long long>(now - seen));
+                }
+            } else {
+                float q[4];
+                uint32_t qbits[4] = {s.qx.load(std::memory_order_relaxed), s.qy.load(std::memory_order_relaxed),
+                                     s.qz.load(std::memory_order_relaxed), s.qw.load(std::memory_order_relaxed)};
+                std::memcpy(q, qbits, sizeof q);
+                std::snprintf(buf, sizeof buf, "\",\"pos\":[%.2f,%.2f,%.2f],\"rot\":[%.4f,%.4f,%.4f,%.4f],\"ageMs\":%llu}", x, y, z,
+                              q[0], q[1], q[2], q[3], static_cast<unsigned long long>(now - seen));
+            }
             out += buf;
         }
         first = false;

@@ -214,6 +214,7 @@ DWORD WINAPI start(LPVOID) {
     const std::wstring discovered_path = dir + L"\\livemap\\discovered.json";
     const std::wstring explored_path = dir + L"\\livemap\\explored.json";
     const std::wstring near_path = dir + L"\\livemap\\near.json";
+    const std::wstring outside_path = dir + L"\\livemap\\outside.json";
     if (config.discovered) {
         if (read_file(discovered_path, text) && livemap::world::discovered_store().from_json(text)) {
             livemap::log("discovered: %zu players loaded", livemap::world::discovered_store().players());
@@ -232,6 +233,14 @@ DWORD WINAPI start(LPVOID) {
         livemap::log("discovered places and explored area off in livemap.ini (Discovered=0)");
         if (config.explore_mode) livemap::log("ExploreMode needs Discovered=1; explore mode off");
     }
+    if (read_file(outside_path, text)) {
+        if (livemap::world::outside_store().from_json(text)) {
+            livemap::log("outside: %zu players loaded", livemap::world::outside_store().players());
+        } else {
+            livemap::log("outside: could not read livemap\\outside.json, starting empty");
+        }
+    }
+    uint64_t outside_saved = livemap::world::outside_store().version(), last_outside = 0, last_outside_save = 0;
     uint64_t discovered_saved = livemap::world::discovered_store().version();
     uint64_t deaths_saved = livemap::world::deaths_store().version();
     uint64_t objects_saved = livemap::world::objects_store().version(), last_objects_save = 0;
@@ -279,6 +288,16 @@ DWORD WINAPI start(LPVOID) {
             const uint64_t version = livemap::world::discovered_store().version();
             if (version != discovered_saved && write_file_atomic(discovered_path, livemap::world::discovered_store().to_json())) {
                 discovered_saved = version;
+            }
+        }
+        // Dungeons: each player's last position outside, every second, saved at most every 30 s.
+        if (now - last_outside >= 1'000) {
+            last_outside = now;
+            livemap::world::refresh_outside();
+            const uint64_t version = livemap::world::outside_store().version();
+            if (version != outside_saved && now - last_outside_save >= 30'000) {
+                last_outside_save = now;
+                if (write_file_atomic(outside_path, livemap::world::outside_store().to_json())) outside_saved = version;
             }
         }
         // Explored area: every second around each player, saved at most every 30 s.
