@@ -631,10 +631,11 @@ void refresh_outside() {
     for (int i = 0; i < kSlotCount; ++i) {
         const Slot& s = g_slots[i];
         const uint64_t seen = s.seen_ms.load(std::memory_order_relaxed);
-        if (s.entity.load(std::memory_order_relaxed) == 0 || seen == 0 || now - seen > 5000) {
+        if (s.entity.load(std::memory_order_relaxed) == 0) {
             g_in_dungeon[i] = false;
             continue;
         }
+        if (seen == 0 || now - seen > 5000) continue;   // stale: keep the last state, no repeated "in"
         std::string name;
         {
             std::lock_guard lock(g_names_mutex);

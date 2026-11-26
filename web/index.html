@@ -2351,7 +2351,7 @@
   function updateCalibPlayers() {
     const sel = document.getElementById("calibPlayer");
     const current = sel.value;
-    const opts = (lastState ? lastState.players : []).filter(p => p.pos)
+    const opts = (lastState ? lastState.players : []).filter(p => p.pos && !p.inDungeon)
       .map(p => '<option value="' + p.entity + '">' + (p.name || "Player " + p.entity).replace(/</g, "&lt;") + "</option>");
     if (sel.innerHTML !== opts.join("")) { sel.innerHTML = opts.join(""); sel.value = current; }
   }
