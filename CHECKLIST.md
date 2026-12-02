@@ -5,6 +5,7 @@
 ## Wartet auf dich
 
 - OK für den Neustart des Test-Servers mit dem Dungeon-Build und Zeit für den Spieltest (Hollow Halls hinein und hinaus)
+- Vorher main in diesen Zweig mergen: die Server laufen seit 2.12.2026 auf Build 27054986, den erst main (1.9.1) kennt. Ohne den Merge meldet diese DLL «unknown server build» und bleibt aus.
 
 ## 1. Spoiler-Schalter (ExploreMode=1), Version 1.9.0
 
