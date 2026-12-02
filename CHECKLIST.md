@@ -31,3 +31,13 @@
 - [ ] Ursache in render_map.py finden
 - [ ] Kacheln neu rendern und vergleichen
 - [ ] Antwort an entrigant (179900613)
+
+## 4. Server-Build 27054986 (Spiel-Update vom 1.12.2026), Version 1.9.1
+
+- [x] Build erkannt, Abbau-Stelle und entdeckte Orte werden aus dem Spielcode gelesen (docs/RESEARCH.md Abschnitt 23)
+- [x] Selftest auf allen vier Builds, lokaler Start mit Kopie der Live-Welt
+- [x] Release 1.9.1 (GitHub, Nexus) und Live-Server
+- [ ] Spieltest mit Spieler auf 27054986: Position, Erzfund, entdeckter Ort
+- [ ] Truhen-Stelle für 27054986 neu herleiten (zweite Hook-Stelle nach dem Lookup, Befund in Abschnitt 23); bis dahin fehlt dort «wer hat die Truhe geöffnet»
+- [ ] Marker- und Beutedaten (pois.json, loot.json, Kacheln) aus den Spieldateien von 27054986 neu erzeugen; aktuell Stand November
+- [ ] feat/dungeon-players mit main zusammenführen (dem Zweig fehlt die Unterstützung für 27054986)
