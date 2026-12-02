@@ -529,3 +529,33 @@ of its enemy-family entries are found, 92 % of ours are confirmed by it).
   the map are one group (placement-weighted chance), places kept for groups up to 2000 of them
   (plants and scatter loot only name their regions); 307 KB gzipped, fetched when the search is used.
 
+## 23. Server build 27054986 (2 Dec 2026)
+
+Steam build of 1 December 2026: TimeDateStamp 1796113531, SizeOfImage 0x1dfd000, Game Version
+SVN 1313305. Compared with 26430253 function by function (.pdata functions, rip-relative
+displacements and branch targets masked): 93.7 % of 46,223 functions are identical.
+
+- All hook sites are found by their patterns except the chest site; the functions around
+  movement, daytime, registry, bases, player death and chat are identical, the player table
+  update differs in one component offset the map does not use (slots, +0x60 chat and +0x1c8
+  knowledge object unchanged).
+- Mining context: the struct lost 0x10 bytes before the fields the map uses. The digging
+  player's entity id moved from +0x14c to +0x13c. The game reads it in "mov ecx, [rbp+disp32];
+  mov [rax+8], ecx; mov byte [rax+0x10], 5; mov [rax+0xc], r15d" (the XP event); scan.cpp takes
+  the displacement from there (kMiningEntity; 0x14c in the three older builds).
+- Knowledge records (section 17): the object grew by 0x28 in front of the records (records at
+  +0x688 instead of +0x660, stride still 0x5620). The accessor's "lea rcx, [rbx+disp32]" is
+  0x5b98 (0x5b70 before; 0x5b60 in 25988414); keys = disp + 8, values = disp + 0x30. scan.cpp
+  reads stride and displacement from the accessor (kKnowledgeRecord).
+- Entity table in the ECS world: +0x838 (0x830 in 26430253), found by the helper as before.
+- World reader (section 21): docks unchanged, 633 component types (640 before).
+- Chest site (section 12): the interaction system was recompiled with other registers. At the
+  event fill ("mov eax, [rdi+0x24]; mov [rcx+0x10], eax") the event is in rcx (reloaded from
+  [rbp+0x7428]), the offer in rdi = [rsp+0x38], the entity id pointer at [rsp+0x40], the system
+  at [rbp+0x7410], the offer type index pointer at [rbp-0x10]. The entity record is no longer
+  kept on the stack: it is the result of the lookup call (FUN at RVA 0x652070, rcx = system,
+  edx = entity id), in rax/r13 right after the call near the loop head, and r13 is reused
+  before the event fill. A hook for this build needs a second site after that call (or the
+  lookup itself) and a test with a player; until then `chest` stays 0 there.
+- Local start (Windows server, copy of the live world): time, weather, Flame level 5, the 10
+  Flame Altars at their known positions, chests and switches from the world reader.
