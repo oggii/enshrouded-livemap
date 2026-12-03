@@ -9,7 +9,8 @@ keen::UiMapResource 01bcbd07-bdbf-41c0-9999-5d58fb1a3aa1 (see docs/RESEARCH.md, 
   part 3    fogNoise               512^2     cloud noise
   part 4/5  fogZoneNormal/Dangerous 256^2    tiling shroud textures (teal / pink)
   part 6    baseHeight            1280^2     R16 height, 8 m per pixel
-  7 + 2*(y*10+x)  DetailHeight(x,y) 1024^2   baked relief shading, 127 = flat
+  7 + 2*(y*10+x)  DetailHeight(x,y) 1024^2   baked relief shading, 127 = flat, lit from the
+                                             bottom right (used inverted: lit from the top left)
   8 + 2*(y*10+x)  FogZone(x,y)      1024^2   ch0 distance inside a shroud zone, ch1 zone level
                                              (0 land, 1..10 shroud, 16 outside the world)
 
@@ -40,7 +41,7 @@ SEA_FLOOR = 9073         # baseHeight of the flat shroud sea
 HEIGHT_TOP = 31500       # baseHeight that gets the brightest colour (99.5 % of the land is below)
 HEIGHT_GAMMA = 0.5       # < 1 spreads the low land over more of the gradient
 METRES_PER_UNIT = 0.0517  # baseHeight -> metres (fitted against 3697 POI heights, r = 0.91)
-SHADE_STRENGTH = 1.5     # relief shading: colour *= 1 + strength * (detail - 127) / 127
+SHADE_STRENGTH = 1.5     # relief shading: colour *= 1 - strength * (detail - 127) / 127
 BRIGHTNESS = 1.2         # land colour gain (1.0 was too dark next to the markers)
 CONTOURS = ((25, 0.20), (125, 0.55))   # (spacing in metres, opacity)
 CONTOUR_WIDTH = 0.9      # in output pixels
@@ -144,7 +145,9 @@ def render(data, size, band=512):
         zone = area_mean(fog[..., 0], k)
 
         col = gradient(data["baseGradient"], t)
-        col *= np.clip(1 + SHADE_STRENGTH * (detail - 127) / 127, 0.2, 2.5)[..., None] * BRIGHTNESS
+        # DetailHeight is lit from the bottom right; inverted, the relief is lit from the top left
+        # as maps usually are, so hills read as hills (Nexus, entrigant).
+        col *= np.clip(1 - SHADE_STRENGTH * (detail - 127) / 127, 0.2, 2.5)[..., None] * BRIGHTNESS
 
         # contour lines, anti-aliased by the local height change per pixel
         metres = H * METRES_PER_UNIT

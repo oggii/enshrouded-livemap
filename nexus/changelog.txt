@@ -1,3 +1,9 @@
+1.10.1
+- Game map: the relief is now lit from the top left, as maps usually are. The shading in the
+  game's map data is lit from the bottom right, and the map used it as it was, so hills and
+  plateaus like the Pillars of Creation looked like sinkholes. All Game map tiles are drawn
+  again from the current game data. The HD map is unchanged. Reported by entrigant on Nexus.
+
 1.10.0
 - Players in dungeons: the game keeps dungeon interiors like the Fallen Crypts and the Hollow
   Halls off the island in a corner of the world, so a player inside one used to show far out

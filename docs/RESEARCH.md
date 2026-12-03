@@ -252,7 +252,7 @@ from `kfc-parser unpack -f tkeen::UiTextureResource`.
 | 3 | fogNoise | 512^2 BC4 | cloud noise |
 | 4, 5 | fogZoneNormal, fogZoneDangerous | 256^2 BC7 | tiling shroud textures, teal and pink |
 | 6 | baseHeight | 1280^2 R16 | height, 8 m per pixel, values 8415..38692, sea floor 9073 |
-| 7 + 2(y*10+x) | DetailHeight(x,y) | 1024^2 BC4 | baked relief shading at 1 m per pixel, 127 = flat, lit from the top left |
+| 7 + 2(y*10+x) | DetailHeight(x,y) | 1024^2 BC4 | baked relief shading at 1 m per pixel, 127 = flat, lit from the bottom right (measured 3 Dec 2026: against hillshades of baseHeight, r = +0.48 for light from the south-east, -0.48 from the north-west); render_map.py inverts it |
 | 8 + 2(y*10+x) | FogZone(x,y) | 1024^2 BC5 | ch0 distance inside a shroud zone (0 outside, about 12 at the edge, 255 deep inside); ch1 zone level: 0 land, 1..10 shroud, 16 outside the world |
 
 - Tile row y belongs at image row block 9 - y (north up); found by matching each FogZone tile's
