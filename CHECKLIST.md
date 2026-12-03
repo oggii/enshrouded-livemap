@@ -36,9 +36,11 @@
 
 ## 3. Kacheln mit Licht von oben links
 
-- [ ] Ursache in render_map.py finden
-- [ ] Kacheln neu rendern und vergleichen
-- [ ] Antwort an entrigant (179900613)
+- [x] Ursache: DetailHeight ist von unten rechts beleuchtet (gemessen r = +0.48 SE / -0.48 NW), render_map.py nutzte es unverändert
+- [x] Vorzeichen umgedreht, 539 Kacheln neu gerendert, Vorher/Nachher von Oggi abgenommen
+- [x] Release 1.10.1: GitHub, Nexus 3220 + HD 3221, check PASS
+- [x] Antwort an entrigant (181063539 + Nachtrag 181063551)
+- [ ] Live-Server: Rechteprüfung hat den Wechsel gesperrt; Skript enshrouded-mod/build-update/oggi_live_livemap_1101.sh bereit
 
 ## 4. Server-Build 27054986 (Spiel-Update vom 1.12.2026), Version 1.9.1
 
