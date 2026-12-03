@@ -28,6 +28,7 @@
 - [x] Spec von Oggi abgenommen
 - [x] Umsetzungsplan
 - [x] Umsetzung: dungeon-Modul, Server, Seite, dungeon_check.mjs
+- [x] main (1.9.2, Builds 27054986 und 27094742) in den Zweig geführt, Test-Server läuft seit 3.12.2026 21:09 UTC mit dem Dungeon-Build (Rückweg /mnt/hdd4t/enshrouded-test/pre-dungeon-20261203)
 - [ ] Spieltest auf dem Test-Server
 - [ ] Antwort an Radianshot (Bug 1160538)
 
