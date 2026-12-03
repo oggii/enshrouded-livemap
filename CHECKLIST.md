@@ -40,7 +40,7 @@
 - [x] Vorzeichen umgedreht, 539 Kacheln neu gerendert, Vorher/Nachher von Oggi abgenommen
 - [x] Release 1.10.1: GitHub, Nexus 3220 + HD 3221, check PASS
 - [x] Antwort an entrigant (181063539 + Nachtrag 181063551)
-- [ ] Live-Server: Rechteprüfung hat den Wechsel gesperrt; Skript enshrouded-mod/build-update/oggi_live_livemap_1101.sh bereit
+- [x] Live-Server 3.12.2026: neue Kacheln aktiv (alte in premod-20261016/pre-livemap1101-20261203/tiles); DLL bleibt 1.10.0, weil jemand online war (nur Versionsnummer anders)
 
 ## 4. Server-Build 27054986 (Spiel-Update vom 1.12.2026), Version 1.9.1
 
