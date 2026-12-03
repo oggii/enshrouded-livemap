@@ -29,8 +29,9 @@
 - [x] Umsetzungsplan
 - [x] Umsetzung: dungeon-Modul, Server, Seite, dungeon_check.mjs
 - [x] main (1.9.2, Builds 27054986 und 27094742) in den Zweig geführt, Test-Server läuft seit 3.12.2026 21:09 UTC mit dem Dungeon-Build (Rückweg /mnt/hdd4t/enshrouded-test/pre-dungeon-20261203)
-- [ ] Spieltest auf dem Test-Server
-- [ ] Antwort an Radianshot (Bug 1160538)
+- [ ] Spieltest auf dem Test-Server: übersprungen auf Oggis Wunsch (3.12.2026); geprüft nur, dass outside.json im Spiel geschrieben wird
+- [x] Release 1.10.0: GitHub, Nexus 3217 + HD 3218, Beschreibung, check PASS (3.12.2026)
+- [ ] Antwort an Radianshot (Bug 1160538): nexus-cli findet das Antwortformular nicht, Text bereit
 
 ## 3. Kacheln mit Licht von oben links
 
