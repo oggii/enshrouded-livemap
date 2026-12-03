@@ -1,3 +1,10 @@
+1.9.2
+- Server build 27094742 (the game hotfix of 3 December 2026). Nothing the map reads moved in
+  this build; the map only did not know it yet and stayed off to be safe. Still supports
+  27054986, 26430253, 26083076 and 25988414.
+- Same known limit as 1.9.1 on the December builds: the server part does not note who opened a
+  chest. Whether a chest is full or looted still comes live from the loaded world.
+
 1.9.1
 - Server build 27054986 (the game update of 1 December 2026). The map runs again on the
   updated server and still supports 26430253, 26083076 and 25988414.
