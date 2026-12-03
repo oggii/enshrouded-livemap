@@ -1,5 +1,5 @@
-Enshrouded Live Map 1.9.2
-=========================
+Enshrouded Live Map 1.10.0
+==========================
 
 Server-side mod for Enshrouded dedicated servers. The server serves a live web map: players
 with names and walking direction, in-game time, weather, the game's map markers, the Flame

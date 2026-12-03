@@ -1,3 +1,13 @@
+1.10.0
+- Players in dungeons: the game keeps dungeon interiors like the Fallen Crypts and the Hollow
+  Halls off the island in a corner of the world, so a player inside one used to show far out
+  in the sea. The map now shows them where they went in, with the dungeon icon and "in a
+  dungeon" in the player list. The server remembers each player's last position outside
+  (livemap/outside.json), also across restarts. A dungeon visit no longer clears fog in that
+  corner. Reported by Radianshot on Nexus.
+- A player who was already inside a dungeon before the update, and has not been outside since,
+  shows only in the player list until they come out once.
+
 1.9.2
 - Server build 27094742 (the game hotfix of 3 December 2026). Nothing the map reads moved in
   this build; the map only did not know it yet and stayed off to be safe. Still supports
