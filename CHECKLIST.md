@@ -29,7 +29,8 @@
 - [x] Umsetzungsplan
 - [x] Umsetzung: dungeon-Modul, Server, Seite, dungeon_check.mjs
 - [x] main (1.9.2, Builds 27054986 und 27094742) in den Zweig geführt, Test-Server läuft seit 3.12.2026 21:09 UTC mit dem Dungeon-Build (Rückweg /mnt/hdd4t/enshrouded-test/pre-dungeon-20261203)
-- [ ] Spieltest auf dem Test-Server: übersprungen auf Oggis Wunsch (3.12.2026); geprüft nur, dass outside.json im Spiel geschrieben wird
+- [x] Spieltest auf Live (1.10.0, 3.12.2026): Login im Dungeon ohne gemerkte Position -> «DUNGEON in», pos null, nur in der Liste; Hinausgehen -> «DUNGEON out», outside.json gespeichert, Pfeil zurück
+- [ ] Im Spiel noch nicht gesehen: Hineingehen mit gemerkter Position (Dungeon-Zeichen am Eingang)
 - [x] Release 1.10.0: GitHub, Nexus 3217 + HD 3218, Beschreibung, check PASS (3.12.2026)
 - [ ] Antwort an Radianshot (Bug 1160538): nexus-cli findet das Antwortformular nicht, Text bereit
 
