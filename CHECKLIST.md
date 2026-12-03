@@ -32,7 +32,7 @@
 - [x] Spieltest auf Live (1.10.0, 3.12.2026): Login im Dungeon ohne gemerkte Position -> «DUNGEON in», pos null, nur in der Liste; Hinausgehen -> «DUNGEON out», outside.json gespeichert, Pfeil zurück
 - [ ] Im Spiel noch nicht gesehen: Hineingehen mit gemerkter Position (Dungeon-Zeichen am Eingang)
 - [x] Release 1.10.0: GitHub, Nexus 3217 + HD 3218, Beschreibung, check PASS (3.12.2026)
-- [ ] Antwort an Radianshot (Bug 1160538): nexus-cli findet das Antwortformular nicht, Text bereit
+- [x] Antwort an Radianshot (Bug 1160538, 3.12.2026): Bericht war geschlossen, kurz wieder geöffnet, beantwortet, wieder geschlossen
 
 ## 3. Kacheln mit Licht von oben links
 
