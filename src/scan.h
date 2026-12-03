@@ -22,10 +22,20 @@ struct Targets {
     // 26430253 and later: the hook is on the call that pushes the entry; item = [rsp+0x68],
     // amount = [rsp+0x6c], rdi = mining context as before.
     bool mining_record = false;
+    // Offset of the digging player's entity id in the mining context, read from the game's own
+    // code: 0x14c up to 26430253, 0x13c in 27054986. Without it `mining` stays 0.
+    uint32_t mining_entity = 0;
+    // Optional (discovered places): a player's knowledge record, read from the game's accessor
+    // (FUN_1407049f0 in 26083076). record = object + (handle & 0x3f) * stride; the key map and
+    // the value map inside it. Keys 0x5b78 / values 0x5ba0 up to 26430253, 0x5ba0 / 0x5bc8 in
+    // 27054986. All 0 = not found.
+    uint32_t knowledge_stride = 0, knowledge_keys = 0, knowledge_values = 0;
     // Optional: FUN_1400a0340 (interaction system), right after it filled an
     // InteractionAcceptedEvent: rdi = event {+8 guest id, +0xc entity}, [rsp+0x38] = the entity's
     // InteractionOfferRuntime, [rsp+0x48] = its entity record, [rbp+0x7450] = the system,
-    // [rbp+0x38] = pointer to the InteractionOfferRuntime type index.
+    // [rbp+0x38] = pointer to the InteractionOfferRuntime type index. Not found in 27054986: the
+    // function was recompiled with other registers and no longer keeps the record on the stack
+    // (docs/RESEARCH.md section 23); chest state comes from the world reader there.
     uintptr_t chest = 0;
     // Optional: FUN_140908ce0(out, chat, type, {text, length}*, locaTag1, locaTag2, playerHandle,
     // accountIdHash, {value, has}*): queues one chat line for every connected client. The
@@ -41,7 +51,8 @@ struct Targets {
     // r8 = the 48-byte event (docs/RESEARCH.md section 20).
     uintptr_t player_death = 0;
     // Offset of the entity table in the ECS world, read from the game's entity-id helper
-    // (FUN_140653a80: mov rcx, [rax+disp32]); 0x828 up to 26083076, 0x830 in 26430253.
+    // (FUN_140653a80: mov rcx, [rax+disp32]); 0x828 up to 26083076, 0x830 in 26430253,
+    // 0x838 in 27054986.
     uint32_t entity_table = 0;
     const char* build = nullptr;  // label of the recognised server build
 };

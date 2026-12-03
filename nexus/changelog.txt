@@ -1,3 +1,25 @@
+1.9.2
+- Server build 27094742 (the game hotfix of 3 December 2026). Nothing the map reads moved in
+  this build; the map only did not know it yet and stayed off to be safe. Still supports
+  27054986, 26430253, 26083076 and 25988414.
+- Same known limit as 1.9.1 on the December builds: the server part does not note who opened a
+  chest. Whether a chest is full or looted still comes live from the loaded world.
+
+1.9.1
+- Server build 27054986 (the game update of 1 December 2026). The map runs again on the
+  updated server and still supports 26430253, 26083076 and 25988414.
+- Keen moved three things the map reads: where the mining code keeps who dug (ore finds),
+  where the server keeps a player's discovered places, and once more the server's entity
+  table. The map now reads all three from the game's own code at start instead of fixed
+  positions.
+- Known limit on 27054986: Keen rebuilt the function behind "who opened this chest", so the
+  server part does not note opened chests there (livemap.log says "chest site not found").
+  Whether a chest is full or looted still comes live from the loaded world, as since 1.8.0.
+- Checked on build 27054986 with a real world, on Windows and on Linux under Wine and Proton:
+  time, weather, Flame level, Flame Altars, chests and switches. Checked in game with a
+  player on 2 December: name, position, ore finds and discovered places. Not checked yet on
+  this build: the death counter.
+
 1.9.0
 - Explore mode: ExploreMode=1 in livemap.ini shows only what your players found. The fog of
   war is always on and dark, places show once someone discovered them in the game, chests,

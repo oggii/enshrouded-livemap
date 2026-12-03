@@ -77,14 +77,14 @@ std::array<bool, kSlotCount> g_in_dungeon{};   // refresh_outside only: last sta
 std::atomic<bool> g_explore_mode{false};
 bool g_discovered_off = false;  // layout not recognised once: stop looking
 
-// Per-player dynamic knowledge (docs/RESEARCH.md section 17, build 26083076): the player
-// manager holds the knowledge records object at +0x1c8; record = object + (handle & 0x3f) * 0x5620;
-// in it the knowledge map {keys ptr, count, capacity 11000, ...} at +0x5b78 and the parallel
-// values {ptr, count, capacity, ...} at +0x5ba0. Read only.
+// Per-player dynamic knowledge (docs/RESEARCH.md section 17): the player manager holds the
+// knowledge records object at +0x1c8; record = object + (handle & 0x3f) * stride (0x5620); in it
+// the knowledge map {keys ptr, count, capacity 11000, ...} and the parallel values {ptr, count,
+// capacity, ...}. Their offsets moved in 27054986 (0x5b78 / 0x5ba0 before, 0x5ba0 / 0x5bc8 now),
+// so scan.cpp reads them from the game's accessor. Read only.
 constexpr uintptr_t kKnowledgeRecords = 0x1c8;
-constexpr uintptr_t kRecordStride = 0x5620;
-constexpr uintptr_t kRecordKeys = 0x5b78;
-constexpr uintptr_t kRecordValues = 0x5ba0;
+uintptr_t g_record_stride = 0, g_record_keys = 0, g_record_values = 0;  // 0 = unknown: off
+uint32_t g_mining_entity = 0;  // digging player's entity id in the mining context
 constexpr uint64_t kKnowledgeCapacity = 11000;
 std::atomic<int> g_bases_logged{0};
 
@@ -229,14 +229,14 @@ bool g_mining_record = false;  // 26430253+: item and amount sit in the stack en
 
 void on_mining(SafetyHookContext& ctx) {
     uint32_t entity = 0;
-    bool readable = read_u32(ctx.rdi + 0x14c, entity);
+    bool readable = read_u32(ctx.rdi + g_mining_entity, entity);
     uint32_t item = static_cast<uint32_t>(ctx.rbp);
     uint32_t amount = static_cast<uint32_t>(ctx.r15);
     if (g_mining_record && !(read_u32(ctx.rsp + 0x68, item) && read_u32(ctx.rsp + 0x6c, amount))) return;
     const char* name = item_name(item);
     if (g_mining_logs.fetch_add(1, std::memory_order_relaxed) < 60) {
-        log("MINING item %u (%s) amount %u material %llu entity@rdi+0x14c %u%s", item, name ? name : "?", amount,
-            static_cast<unsigned long long>(ctx.rbx), entity, readable ? "" : " (unreadable)");
+        log("MINING item %u (%s) amount %u material %llu entity@rdi+0x%x %u%s", item, name ? name : "?", amount,
+            static_cast<unsigned long long>(ctx.rbx), g_mining_entity, entity, readable ? "" : " (unreadable)");
     }
     if (!readable || entity == 0) return;
     if (name == nullptr || !finds::is_ore_like(name)) return;
@@ -655,7 +655,7 @@ void refresh_outside() {
 
 void refresh_discovered(int64_t unix_now) {
     uintptr_t manager = g_manager.load(std::memory_order_relaxed);
-    if (manager == 0 || g_discovered_off) return;
+    if (manager == 0 || g_discovered_off || g_record_stride == 0) return;
     uintptr_t records = 0;
     if (!read_ptr(manager + kKnowledgeRecords, records) || records < 0x10000) return;
     std::vector<std::string> online;
@@ -674,12 +674,12 @@ void refresh_discovered(int64_t unix_now) {
         }
         if (name.empty()) continue;
         online.push_back(name);
-        const uintptr_t record = records + static_cast<uintptr_t>(handle & 0x3f) * kRecordStride;
+        const uintptr_t record = records + static_cast<uintptr_t>(handle & 0x3f) * g_record_stride;
         uintptr_t keys = 0, values = 0;
         uint64_t count = 0, capacity = 0, value_count = 0;
-        if (!read_ptr(record + kRecordKeys, keys) || !read_u64(record + kRecordKeys + 8, count) ||
-            !read_u64(record + kRecordKeys + 16, capacity) || !read_ptr(record + kRecordValues, values) ||
-            !read_u64(record + kRecordValues + 8, value_count)) {
+        if (!read_ptr(record + g_record_keys, keys) || !read_u64(record + g_record_keys + 8, count) ||
+            !read_u64(record + g_record_keys + 16, capacity) || !read_ptr(record + g_record_values, values) ||
+            !read_u64(record + g_record_values + 8, value_count)) {
             continue;
         }
         if (capacity != kKnowledgeCapacity || count > capacity || value_count != count) {
@@ -730,6 +730,7 @@ void install_mining(const Targets& t) {
         return;
     }
     g_mining_record = t.mining_record;
+    g_mining_entity = t.mining_entity;
     auto h = safetyhook::MidHook::create(reinterpret_cast<void*>(t.mining), on_mining);
     if (!h) { log("could not hook mining: ore finds are off"); return; }
     g_mining_hook = std::move(*h);
@@ -763,6 +764,15 @@ void enable_chat_probe(const Targets& t) {
 bool install(const Targets& t, std::string& error) {
     set_entity_table_offset(t.entity_table);
     log("entity table at world+0x%x", t.entity_table);
+    g_record_stride = t.knowledge_stride;
+    g_record_keys = t.knowledge_keys;
+    g_record_values = t.knowledge_values;
+    if (t.knowledge_stride == 0) {
+        log("knowledge record site not found: discovered places are off");
+    } else {
+        log("knowledge records: stride 0x%x, keys +0x%x, values +0x%x", t.knowledge_stride, t.knowledge_keys,
+            t.knowledge_values);
+    }
     if (create(g_player_table_hook, t.player_table, on_player_table, "player_table", error) &&
         create(g_movement_hook, t.movement, on_movement, "movement", error) &&
         create(g_daytime_hook, t.daytime, on_daytime, "daytime", error) &&

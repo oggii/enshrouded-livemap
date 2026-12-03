@@ -23,6 +23,8 @@ constexpr Build kBuilds[] = {
     {1792148062, 0x1dcf000, "25988414"},  // 16 Oct 2026, Game Version SVN 1269579
     {1792507668, 0x1dd1000, "26083076"},  // 20 Oct 2026, Game Version SVN 1273043
     {1793791038, 0x1dde000, "26430253"},  // 4 Nov 2026
+    {1796113531, 0x1dfd000, "27054986"},  // 1 Dec 2026
+    {1796228137, 0x1dfc000, "27094742"},  // 3 Dec 2026
 };
 
 struct Pattern {
@@ -66,6 +68,21 @@ constexpr const char* kEntityIdHelper =
     "8b 41 08 4c 8b c2 85 c0 75 06 89 02 48 8b c2 c3 8d 50 ff 48 8b 01 48 03 d2 48 8b 88 ?? ?? ?? ?? "
     "8b 04 d1 41 89 00";
 constexpr size_t kEntityTableDisp = 0x1c;
+
+// Where the mining function fills its XP event: "mov ecx, [rbp+disp32]" loads the digging
+// player's entity id from the function's context. The mining hook reads the same field; the
+// displacement was 0x14c up to 26430253 and is 0x13c in 27054986.
+constexpr const char* kMiningEntity =
+    "8b 8d ?? ?? ?? ?? 89 48 08 c6 40 10 05 44 89 78 0c 48 83 c4 68 41 5f 5d c3";
+constexpr size_t kMiningEntityDisp = 2;
+// The accessor of a player's knowledge record (FUN_1407049f0 in 26083076): "imul rbx, rsi,
+// stride" ... "lea rcx, [rbx+disp32]". The key map sits 8 bytes after that displacement and
+// the value map 0x30 after it; the displacement was 0x5b70 in 26083076 and 26430253 and is
+// 0x5b98 in 27054986.
+constexpr const char* kKnowledgeRecord =
+    "48 69 de ?? ?? ?? ?? c6 47 0c 01 48 03 dd 44 88 b7 ?? ?? ?? ?? 44 89 74 24 24 c6 44 24 20 03 "
+    "f2 0f 10 44 24 20 f2 0f 11 87 ?? ?? ?? ?? 48 8d 8b ?? ?? ?? ??";
+constexpr size_t kKnowledgeStrideImm = 3, kKnowledgeMapDisp = 48;
 
 // add_buildzones_server (FUN_1400e90e0 / FUN_1400e9f90): the loop head that copies the transform
 // ("mov rax, [rbp-0x10]" ... "call"), 0x100 bytes after the function start in both builds.
@@ -225,6 +242,27 @@ bool find_targets(const uint8_t* base, Targets& out, std::string& error) {
         if (hits.size() == 1) {
             out.mining = hits[0] + kMiningRecordHook;
             out.mining_record = true;
+        }
+    }
+    // Who dug: without the offset the mining hook cannot name the player, so ore finds stay off.
+    std::vector<uintptr_t> diggers = find_all(code, size, parse(kMiningEntity));
+    uint32_t digger = 0;
+    if (diggers.size() == 1) std::memcpy(&digger, reinterpret_cast<const void*>(diggers[0] + kMiningEntityDisp), sizeof digger);
+    if (digger >= 0x40 && digger <= 0x400 && digger % 4 == 0) {
+        out.mining_entity = digger;
+    } else {
+        out.mining = 0;
+    }
+    // Discovered places: where a player's knowledge maps are.
+    std::vector<uintptr_t> records = find_all(code, size, parse(kKnowledgeRecord));
+    if (records.size() == 1) {
+        uint32_t stride = 0, map = 0;
+        std::memcpy(&stride, reinterpret_cast<const void*>(records[0] + kKnowledgeStrideImm), sizeof stride);
+        std::memcpy(&map, reinterpret_cast<const void*>(records[0] + kKnowledgeMapDisp), sizeof map);
+        if (stride >= 0x1000 && stride <= 0x10000 && map >= 0x1000 && map + 0x60 <= stride + 0x1000 && map % 8 == 0) {
+            out.knowledge_stride = stride;
+            out.knowledge_keys = map + 8;
+            out.knowledge_values = map + 0x30;
         }
     }
     out.chest = find_unique(code, size, Pattern{"chest", kChest, 0xb}, count);
