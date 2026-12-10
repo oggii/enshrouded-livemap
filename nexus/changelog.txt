@@ -1,3 +1,15 @@
+1.10.2
+- Server build 27235125 (the game hotfix of 9 December 2026, game version 1.0.2.4). Nothing
+  the map reads moved in this build; the map only did not know it yet and stayed off to be
+  safe. Still supports 27094742, 27054986, 26430253, 26083076 and 25988414.
+- New setting FogRadius in livemap.ini: how many metres around a player count as explored for
+  the fog of war, 50 to 1000. The default stays 300. Add the line FogRadius=150 (or your
+  number) to your livemap.ini and restart the server. Area that is already uncovered stays
+  uncovered; to start again, stop the server and delete livemap/explored.json. Asked for by
+  unholyhakisak on Nexus.
+- Same known limit as before on the December builds: the server part does not note who
+  opened a chest. Whether a chest is full or looted still comes live from the loaded world.
+
 1.10.1
 - Game map: the relief is now lit from the top left, as maps usually are. The shading in the
   game's map data is lit from the bottom right, and the map used it as it was, so hills and

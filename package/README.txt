@@ -1,4 +1,4 @@
-Enshrouded Live Map 1.10.1
+Enshrouded Live Map 1.10.2
 ==========================
 
 Server-side mod for Enshrouded dedicated servers. The server serves a live web map: players
@@ -6,8 +6,8 @@ with names and walking direction, in-game time, weather, the game's map markers,
 Altars you built, and the ore
 veins and chests your group finds. Players install nothing; they open a link in the browser.
 
-Works with server builds 25988414, 26083076, 26430253, 27054986 and 27094742 (Enshrouded 1.0,
-October to December 2026). On other
+Works with server builds 25988414, 26083076, 26430253, 27054986, 27094742 and 27235125
+(Enshrouded 1.0, October to December 2026). On other
 builds the mod stays inactive and the server runs as usual; livemap.log says
 "unknown server build".
 
@@ -45,6 +45,10 @@ Finds=1                ore veins and looted chests on the map
 Bases=1                the players' Flame Altars on the map
 Discovered=1           which places each player discovered and where they have been
                        (filter and fog of war in the marker panel)
+FogRadius=300          fog of war: metres around a player that count as explored (50 to
+                       1000). Not in your livemap.ini yet? Add the line. Area that is
+                       already uncovered stays; to start again, stop the server and
+                       delete livemap\explored.json
 ExploreMode=0          1 = show only what your players found: dark fog, places once
                        discovered, small markers within 50 m (needs Discovered=1)
 
