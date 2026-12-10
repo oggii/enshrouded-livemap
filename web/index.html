@@ -1095,6 +1095,7 @@
     findsVersion = finds ? finds.version : -1;
     basesData = bases;
     basesVersion = bases ? bases.version : -1;
+    if (st) setFogRadius(st.fogRadius);
     if (st && st.exploreMode && !EXPLORE) applyExploreMode();
     rebuildPois();
     poiLayer.addTo(map);
@@ -1182,16 +1183,25 @@
     if (bySel.innerHTML !== want) { bySel.innerHTML = want; bySel.value = names.includes(discBy) ? discBy : ""; }
     note.textContent = EXPLORE ? "Explore mode: this server shows only what your group has found."
       : !DISC && !EXP ? "Needs the server part 1.6." : !names.length ? "Nobody has played since the update."
-      : "Towns, dungeons, camps ... use the game's own state; everything else counts within 300 m of where that player has been.";
+      : "Towns, dungeons, camps ... use the game's own state; everything else counts within " + EXP_RADIUS + " m of where that player has been.";
     document.getElementById("discMode").disabled = !names.length;
     bySel.disabled = !names.length;
   }
   // Explored area (/explored): per player a 512 x 512 grid of 20 m cells (row 0 = south), set
-  // within 300 m of every position the server saw. The map adds 300 m around each place a player
+  // within the fog radius (300 m, or FogRadius= in livemap.ini, "fogRadius" in /state) of every
+  // position the server saw. The map adds the same radius around each place a player
   // discovered, which covers the time before the update. The combined grid follows the "by"
   // choice and is rebuilt when the data or the choice changes.
   let EXP = null, expVersion = -1, expFetching = false, expLast = 0, expGrid = null;
-  const EXP_RADIUS = 300;
+  let EXP_RADIUS = 300;
+  function setFogRadius(metres) {
+    if (!(metres >= 50 && metres <= 1000) || metres === EXP_RADIUS) return;
+    EXP_RADIUS = metres;
+    discInvalidate();
+    discPanel();
+    drawFog();
+    poiLayer.invalidate();
+  }
   function exploredGrid() {
     if (expGrid) return expGrid;
     const names = discNames();
@@ -1241,7 +1251,7 @@
     return changed;
   }
   // The server marks the area once a second and the page fetches it every 15 s. In between the
-  // page marks the same 300 m circle around every player it sees, so the fog and the markers
+  // page marks the same circle around every player it sees, so the fog and the markers
   // follow the player at once. True when a cell was new.
   function revealLive(name, x, z) {
     if (!EXP || !name) return false;
@@ -2177,6 +2187,7 @@
   map.on("dragstart", () => { if (follow !== null) { followName = null; setFollow(null); } });
   function render(state) {
     lastState = state;
+    setFogRadius(state.fogRadius);
     if (state.exploreMode && !EXPLORE) applyExploreMode();
     maybeRefreshFinds(state.findsVersion);
     maybeRefreshBases(state.basesVersion);

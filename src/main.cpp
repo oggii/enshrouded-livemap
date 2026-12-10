@@ -216,6 +216,8 @@ DWORD WINAPI start(LPVOID) {
     const std::wstring near_path = dir + L"\\livemap\\near.json";
     const std::wstring outside_path = dir + L"\\livemap\\outside.json";
     if (config.discovered) {
+        livemap::world::set_fog_radius(config.fog_radius);
+        if (config.fog_radius != 300) livemap::log("fog of war: %d m around each player (FogRadius)", config.fog_radius);
         if (read_file(discovered_path, text) && livemap::world::discovered_store().from_json(text)) {
             livemap::log("discovered: %zu players loaded", livemap::world::discovered_store().players());
         }

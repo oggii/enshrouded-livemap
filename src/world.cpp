@@ -75,6 +75,7 @@ explored::Store g_near(explored::kNearMetres);
 dungeon::Outside g_outside;
 std::array<bool, kSlotCount> g_in_dungeon{};   // refresh_outside only: last state, for the log
 std::atomic<bool> g_explore_mode{false};
+std::atomic<int> g_fog_radius{static_cast<int>(explored::kRadiusMetres)};
 bool g_discovered_off = false;  // layout not recognised once: stop looking
 
 // Per-player dynamic knowledge (docs/RESEARCH.md section 17): the player manager holds the
@@ -605,6 +606,11 @@ explored::Store& near_store() { return g_near; }
 
 void enable_explore_mode() { g_explore_mode.store(true, std::memory_order_relaxed); }
 
+void set_fog_radius(int metres) {
+    g_explored.set_radius(metres);
+    g_fog_radius.store(metres, std::memory_order_relaxed);
+}
+
 void refresh_explored() {
     const uint64_t now = GetTickCount64();
     for (int i = 0; i < kSlotCount; ++i) {
@@ -911,6 +917,7 @@ std::string snapshot_json() {
     out += ",\"objectsVersion\":" + std::to_string(g_objects.version());
     out += ",\"creaturesVersion\":" + std::to_string(g_objects.creatures_version());
     out += ",\"exploredVersion\":" + std::to_string(g_explored.version());
+    out += ",\"fogRadius\":" + std::to_string(g_fog_radius.load(std::memory_order_relaxed));
     if (g_explore_mode.load(std::memory_order_relaxed)) {
         out += ",\"exploreMode\":true,\"nearVersion\":" + std::to_string(g_near.version());
     }

@@ -60,7 +60,9 @@ Config load_config(const std::wstring& dir) {
             "UpdateMs=250\n"
             "Log=1\n"
             "; 1 = log time and positions every 30 s (to check the mod reads the right values).\n"
-            "LogDiagnostics=1\n";
+            "LogDiagnostics=1\n"
+            "; Fog of war: metres around a player that count as explored (50 to 1000).\n"
+            "FogRadius=300\n";
         if (FILE* f = _wfopen(path.c_str(), L"wb")) {
             std::fwrite(text.data(), 1, text.size(), f);
             std::fclose(f);
@@ -104,6 +106,9 @@ Config load_config(const std::wstring& dir) {
     c.finds = GetPrivateProfileIntW(L"livemap", L"Finds", 1, path.c_str()) != 0;
     c.bases = GetPrivateProfileIntW(L"livemap", L"Bases", 1, path.c_str()) != 0;
     c.discovered = GetPrivateProfileIntW(L"livemap", L"Discovered", 1, path.c_str()) != 0;
+    c.fog_radius = static_cast<int>(GetPrivateProfileIntW(L"livemap", L"FogRadius", 300, path.c_str()));
+    if (c.fog_radius < 50) c.fog_radius = 50;
+    if (c.fog_radius > 1000) c.fog_radius = 1000;
     c.explore_mode = GetPrivateProfileIntW(L"livemap", L"ExploreMode", 0, path.c_str()) != 0;
     c.deaths = GetPrivateProfileIntW(L"livemap", L"Deaths", 1, path.c_str()) != 0;
     c.objects = GetPrivateProfileIntW(L"livemap", L"Objects", 1, path.c_str()) != 0;

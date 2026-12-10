@@ -1,6 +1,7 @@
 // Fog of war / explored-area check without a game server: web/ with stub /discovered and
 // /explored for two players, headless.
 //   node tools/perf/fog_check.mjs [screenshot.png]
+//   FOG_RADIUS=150 node tools/perf/fog_check.mjs      the server says "fogRadius":150 (FogRadius= in livemap.ini)
 // Alice explored the west half of the world (x < 5120); Bob explored nothing but has discovered
 // 30 keyed places. Passes when, for "Discovered by <player>": keyed points follow that player's
 // keys, other points show only inside that player's explored area (Bob: 300 m around his
@@ -20,6 +21,7 @@ const keyed = Object.entries(pois.discoveryKeys).map(([i, k]) => [Number(i), k])
 const alice = keyed.slice(0, 20).map(e => e[1]);
 const bob = keyed.slice(40, 70).map(e => e[1]);
 const N = 512, CELL = 20;
+const FOG = Number(process.env.FOG_RADIUS) || 0, RADIUS = FOG || 300;   // 0 = an older server, no "fogRadius" in /state
 const westBits = new Uint8Array(N * N / 8);
 for (let row = 0; row < N; row++) for (let col = 0; col < N / 2; col++) { const i = row * N + col; westBits[i >> 3] |= 1 << (i & 7); }
 const explored = JSON.stringify({ version: 3, cells: N, cellMetres: CELL, players: { Alice: Buffer.from(westBits).toString("base64") } });
@@ -28,7 +30,7 @@ const discovered = JSON.stringify({ version: 7, players: {
 let live = null;   // Alice's position once she "logs in" (the live phase at the end)
 const state = () => JSON.stringify({ time: { raw: 36e12, dayStart: 216e11, dayEnd: 792e11, isDay: true, ageMs: 10 },
   players: live ? [{ entity: 7, name: "Alice", pos: live, rot: [0, 0, 0, 1], ageMs: 10 }] : [],
-  weather: null, findsVersion: 0, basesVersion: 0, flameLevel: 3, discoveredVersion: 7, exploredVersion: 3 });
+  weather: null, findsVersion: 0, basesVersion: 0, flameLevel: 3, discoveredVersion: 7, exploredVersion: 3, ...(FOG ? { fogRadius: FOG } : {}) });
 const types = { ".html": "text/html", ".json": "application/json", ".png": "image/png", ".webp": "image/webp" };
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x");
@@ -77,7 +79,7 @@ const circles = keys => {
   const places = keyed.filter(([, k]) => keys.has(k)).map(([i]) => pois.pois[i]);
   return pt => {
     const col = Math.floor(pt.x / CELL), row = Math.floor(pt.z / CELL);
-    return places.some(p => Math.hypot((col + 0.5) * CELL - p[1], (row + 0.5) * CELL - p[3]) <= 300);
+    return places.some(p => Math.hypot((col + 0.5) * CELL - p[1], (row + 0.5) * CELL - p[3]) <= RADIUS);
   };
 };
 const aliceCircles = circles(new Set(alice)), bobExplored = circles(new Set(bob));

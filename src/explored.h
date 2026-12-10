@@ -1,6 +1,7 @@
 // Where each player has been: a grid of 20 m cells over the 10240 m world, a cell counts as
-// explored once a player was within 300 m of it (the game's own reveal radius,
-// ecs::FogOfWarDiscovery.discoveryRange of the player templates). The game keeps its real fog in
+// explored once a player was within the fog radius of it (300 m by default, the game's own
+// ecs::FogOfWarDiscovery.discoveryRange of the player templates; FogRadius= in livemap.ini
+// changes it). The game keeps its real fog in
 // the character save on the player's PC (docs/RESEARCH.md section 18), so the map builds its own
 // from the positions it sees. Saved to livemap/explored.json by name, like discovered markers.
 #pragma once
@@ -22,6 +23,8 @@ class Store {
 public:
     // radius_metres: how far around a position cells are marked (300 m explored, 50 m near).
     explicit Store(double radius_metres = kRadiusMetres) : radius_(radius_metres) {}
+    // Before the first reveal(); cells marked earlier stay marked.
+    void set_radius(double radius_metres) { radius_ = radius_metres; }
 
     // A player at world position (x, z) in metres; marks every cell whose centre is within this
     // store's radius. Returns true when a new cell was marked.
@@ -35,7 +38,7 @@ public:
     size_t players();
 
 private:
-    const double radius_;
+    double radius_;
     std::mutex mutex_;
     std::map<std::string, std::vector<uint8_t>> grids_;
     uint64_t version_ = 0;

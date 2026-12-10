@@ -52,6 +52,15 @@ int main() {
     Store u;
     EXPECT(!u.from_json("{\"cells\":256,\"players\":{}}"));
     EXPECT(!u.from_json("garbage"));
+    // FogRadius: a smaller circle for new positions, cells marked before stay.
+    Store f;
+    f.set_radius(150);
+    EXPECT(f.reveal("A", 5000, 5000));
+    EXPECT(f.explored("A", 5000 + 130, 5000));
+    EXPECT(!f.explored("A", 5000 + 170, 5000));
+    f.set_radius(300);
+    EXPECT(f.reveal("A", 5000, 5000));
+    EXPECT(f.explored("A", 5000 + 280, 5000));
     // Explore mode's near grid: the same 20 m cells, marked within 50 m. Around a cell centre
     // that is the 5 x 5 block without its 4 corners = 21 cells.
     Store n(kNearMetres);

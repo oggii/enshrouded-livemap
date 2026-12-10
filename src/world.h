@@ -36,6 +36,9 @@ void refresh_explored();
 // Explore mode: a second grid, marked within explored::kNearMetres of every position.
 explored::Store& near_store();
 void enable_explore_mode();
+// FogRadius= from livemap.ini: metres around a position that count as explored. Call it before
+// the hooks run; /state reports it as "fogRadius" so the page marks the same circle.
+void set_fog_radius(int metres);
 // Each player's last position outside a dungeon interior (players inside one show there);
 // main.cpp calls refresh_outside once a second and saves the store to livemap/outside.json.
 dungeon::Outside& outside_store();
